@@ -118,7 +118,7 @@ server/
 
 ### Requisitos Previos
 
-- Node.js 18+ y npm
+- Node.js 20.19+ y npm (se recomienda Node.js 22)
 - MongoDB 7+ (local o MongoDB Atlas)
 
 ### Pasos
@@ -131,8 +131,8 @@ npm install
 cp .env.example .env
 # Editar .env con tus valores
 
-# 3. (Opcional) Crear usuario admin
-npm run create-admin
+# 3. (Opcional) Crear el primer superadministrador en una terminal interactiva
+npm run seed:admin
 
 # 4. Iniciar servidor
 npm run dev  # Desarrollo con auto-reload
@@ -152,10 +152,10 @@ npm start                # Iniciar servidor
 
 # Testing
 npm test                 # Ejecutar tests
-npm run test:coverage    # Tests con coverage
+npm run test:watch       # Tests en modo watch
 
 # Utilidades
-npm run create-admin     # Crear usuario administrador
+npm run seed:admin       # Crear el primer superadministrador
 npm run lint             # Linter (si está configurado)
 ```
 
@@ -220,7 +220,7 @@ JWT_SECRET=your_secret_here       # Secret para JWT (min 32 chars)
 ```env
 CORS_ORIGINS=http://localhost:5173,http://localhost:3000
 CORS_ALLOW_CREDENTIALS=true
-TRUST_PROXY=false                 # true en producción con nginx
+TRUST_PROXY=false                 # Activar solo tras verificar proxies y protección del origen
 RATE_LIMIT_WINDOW_MINUTES=15
 RATE_LIMIT_MAX=100
 ```
@@ -240,11 +240,9 @@ EMAIL_REPLY_TO=soporte@example.com
 
 ### Admin Inicial
 
-```env
-ADMIN_NAME=Admin
-ADMIN_EMAIL=admin@example.com
-ADMIN_PASSWORD=changeme123
-```
+Ejecuta `npm run seed:admin` en una terminal interactiva y proporciona la contraseña
+de forma privada. Consulta [la guía de seguridad](../docs/SEGURIDAD.md) antes de usarlo
+en producción.
 
 Ver [.env.example](.env.example) para todas las variables disponibles.
 
@@ -252,12 +250,15 @@ Ver [.env.example](.env.example) para todas las variables disponibles.
 
 ## 🧪 Testing
 
-```bash
-# Ejecutar todos los tests
-npm test
+Los tests de integración escriben y borran datos. Configura `MONGODB_URI` para una
+base local dedicada exclusivamente a pruebas; nunca uses una base real. La prueba de
+recuperación exige una URI `mongodb://127.0.0.1:27017/uixom_test_<32 caracteres hexadecimales>`
+con un nombre único. Los scripts de Jest activan `--experimental-vm-modules`, necesario
+para el controlador MongoDB.
 
-# Tests con coverage
-npm run test:coverage
+```bash
+# Ejecutar todos los tests con coverage
+npm test
 
 # Ver reporte de coverage
 start coverage/lcov-report/index.html  # Windows

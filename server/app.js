@@ -33,7 +33,7 @@ app.use('/api/', limiter);
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 20,
+  max: 10,
   message: 'Demasiados intentos de login. Intenta nuevamente en unos minutos.',
 });
 app.use('/api/auth/login', loginLimiter);
@@ -45,15 +45,20 @@ app.use(express.json({ limit: '1mb' }));
 // Swagger Documentation
 const swaggerUi = require('swagger-ui-express');
 const swaggerSpecs = require('./config/swagger');
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpecs));
+const requireCloudflareAccess = require('./middleware/cloudflareAccess');
+app.use('/api-docs', requireCloudflareAccess, swaggerUi.serve, swaggerUi.setup(swaggerSpecs));
 
 // Routes
 const authRouter = require('./routes/auth');
 const usersRouter = require('./routes/users');
 const requestsRouter = require('./routes/requests');
+const validateBody = require('./middleware/validateBody');
+const { requestSchema } = require('./validators/requestSchemas');
+const { createRequest } = require('./controllers/requestsController');
 
 app.use('/api/auth', authRouter);
 app.use('/api/users', usersRouter);
+app.post('/api/public/requests', validateBody(requestSchema), createRequest);
 app.use('/api/requests', requestsRouter);
 
 // Simple root

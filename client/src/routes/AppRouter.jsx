@@ -8,8 +8,10 @@ import PublicLayout from '../components/layout/PublicLayout';
 // Public pages
 import HomePage from '../pages/public/HomePage';
 import AboutPage from '../pages/public/AboutPage';
+import CaseStudiesPage from '../pages/public/CaseStudiesPage';
 import FAQPage from '../pages/public/FAQPage';
 import ContactPage from '../pages/public/ContactPage';
+import { PrivacyPolicyPage, TermsOfServicePage } from '../pages/public/LegalPages';
 import LoginPage from '../pages/auth/LoginPage';
 
 // Admin pages
@@ -31,8 +33,11 @@ const AppRouter = () => {
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/case-studies" element={<CaseStudiesPage />} />
           <Route path="/faq" element={<FAQPage />} />
-          <Route path="/contacto" element={<ContactPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="/terms-of-service" element={<TermsOfServicePage />} />
           <Route path="/login" element={<LoginPage />} />
         </Route>
 
@@ -45,13 +50,13 @@ const AppRouter = () => {
           }
         >
           <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/solicitudes" element={<RequestsListPage />} />
-          <Route path="/solicitudes/:id" element={<RequestDetailPage />} />
-          <Route path="/perfil" element={<ProfilePage />} />
+          <Route path="/requests" element={<RequestsListPage />} />
+          <Route path="/requests/:id" element={<RequestDetailPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
           
           {/* Users management - only super_admin */}
           <Route
-            path="/usuarios"
+            path="/users"
             element={
               <ProtectedRoute requiredRole="super_admin">
                 <UsersListPage />

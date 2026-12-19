@@ -24,6 +24,10 @@ const authenticate = async (req, res, next) => {
       return sendError(res, 401, 'AUTH_USER_NOT_FOUND', 'Token inválido. Usuario no encontrado.');
     }
 
+    if (req.cloudflareAccessEmail && req.cloudflareAccessEmail !== user.email.toLowerCase()) {
+      return sendError(res, 403, 'AUTH_IDENTITY_MISMATCH', 'La identidad no coincide con la cuenta.');
+    }
+
     if (!user.isActive) {
       return sendError(res, 403, 'AUTH_USER_INACTIVE', 'Cuenta desactivada. Contacta al administrador.');
     }

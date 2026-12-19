@@ -124,6 +124,13 @@ exports.updateUser = async (req, res) => {
     if (role === 'super_admin' && req.user.role !== 'super_admin') {
       return res.status(403).json({ message: 'Solo super_admin puede asignar rol super_admin.' });
     }
+    if (role === 'admin' && req.user.role !== 'super_admin') {
+      return res.status(403).json({ message: 'Solo super_admin puede asignar rol admin.' });
+    }
+    if (user._id.toString() === req.user._id.toString() &&
+        ((role && role !== user.role) || isActive === false)) {
+      return res.status(400).json({ message: 'No puedes cambiar tu propio rol ni desactivar tu cuenta.' });
+    }
 
     if (name) user.name = name;
     if (email) user.email = email;

@@ -1,187 +1,96 @@
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { getRequestStats } from '../../api/requestsApi';
+import { ArrowRight } from 'lucide-react';
+import { getRequestStats, getRequests } from '../../api/requestsApi';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
-import { FileText, Clock, CheckCircle, XCircle, TrendingUp, AlertCircle } from 'lucide-react';
+import StatusBadge from '../../components/common/StatusBadge';
+import PriorityBadge from '../../components/common/PriorityBadge';
+import { formatDateShort } from '../../utils/formatters';
 
 const DashboardPage = () => {
-  const { data: stats, isLoading, error } = useQuery({
-    queryKey: ['requestStats'],
-    queryFn: getRequestStats,
+  const stats = useQuery({ queryKey: ['requestStats'], queryFn: getRequestStats });
+  const recent = useQuery({
+    queryKey: ['requests', { page: 1, limit: 5 }],
+    queryFn: () => getRequests({ page: 1, limit: 5 }),
   });
 
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center h-64">
-        <LoadingSpinner size="lg" />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="bg-red-500/10 border border-red-500/50 text-red-400 px-6 py-4 rounded-xl backdrop-blur-sm">
-        <div className="flex items-center gap-3">
-          <AlertCircle size={20} />
-          <span>Error loading statistics</span>
-        </div>
-      </div>
-    );
-  }
-
-  const statusCards = [
-    {
-      title: 'New',
-      value: stats?.status?.new || 0,
-      icon: FileText,
-      gradient: 'from-blue-500 to-cyan-500',
-      shadow: 'shadow-blue-500/20',
-      border: 'border-blue-500/30',
-      iconBg: 'from-blue-500/20 to-cyan-500/20',
-    },
-    {
-      title: 'In Progress',
-      value: stats?.status?.in_progress || 0,
-      icon: Clock,
-      gradient: 'from-yellow-500 to-orange-500',
-      shadow: 'shadow-yellow-500/20',
-      border: 'border-yellow-500/30',
-      iconBg: 'from-yellow-500/20 to-orange-500/20',
-    },
-    {
-      title: 'Completed',
-      value: stats?.status?.done || 0,
-      icon: CheckCircle,
-      gradient: 'from-green-500 to-emerald-500',
-      shadow: 'shadow-green-500/20',
-      border: 'border-green-500/30',
-      iconBg: 'from-green-500/20 to-emerald-500/20',
-    },
-    {
-      title: 'Cancelled',
-      value: stats?.status?.cancelled || 0,
-      icon: XCircle,
-      gradient: 'from-red-500 to-pink-500',
-      shadow: 'shadow-red-500/20',
-      border: 'border-red-500/30',
-      iconBg: 'from-red-500/20 to-pink-500/20',
-    },
-  ];
-
-  const priorityCards = [
-    { 
-      title: 'Low', 
-      value: stats?.priority?.low || 0, 
-      gradient: 'from-gray-500 to-gray-600',
-      border: 'border-gray-500/30',
-    },
-    { 
-      title: 'Medium', 
-      value: stats?.priority?.medium || 0, 
-      gradient: 'from-blue-500 to-cyan-500',
-      border: 'border-blue-500/30',
-    },
-    { 
-      title: 'High', 
-      value: stats?.priority?.high || 0, 
-      gradient: 'from-orange-500 to-amber-500',
-      border: 'border-orange-500/30',
-    },
-    { 
-      title: 'Urgent', 
-      value: stats?.priority?.urgent || 0, 
-      gradient: 'from-red-500 to-pink-500',
-      border: 'border-red-500/30',
-    },
+  const cards = stats.data && [
+    { title: 'Total requests', value: stats.data.totals.requests },
+    { title: 'New', value: stats.data.status.new },
+    { title: 'In progress', value: stats.data.status.in_progress },
+    { title: 'Completed', value: stats.data.status.done },
+    { title: 'Cancelled', value: stats.data.status.cancelled },
   ];
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div>
-        <h1 className="text-4xl font-bold mb-2">
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">
-            Dashboard
-          </span>
-        </h1>
-        <p className="text-gray-400">
-          Real-time requests summary and statistics
-        </p>
-      </div>
+    <div className="mx-auto max-w-7xl space-y-12">
+      <header className="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <p className="eyebrow mb-4 text-ink/50">UIXOM · Admin</p>
+          <h1 className="text-4xl sm:text-5xl">Your work, <em>at a glance.</em></h1>
+          <p className="mt-3 text-ink/60">A live overview of your project enquiries.</p>
+        </div>
+        <Link to="/requests" className="btn btn-accent">Manage requests <ArrowRight size={16} /></Link>
+      </header>
 
-      {/* Total Requests - Hero Card */}
-      <div className="group relative bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-xl rounded-2xl p-8 border border-gray-700/50 hover:border-cyan-500/50 transition-all duration-300 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-        <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
-        
-        <div className="relative z-10 text-center">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <TrendingUp className="text-cyan-400" size={32} />
-            <p className="text-lg font-semibold text-gray-300">Total Requests</p>
+      <section aria-labelledby="overview-heading">
+        <h2 id="overview-heading" className="eyebrow mb-4">Requests overview</h2>
+        {stats.isLoading && <LoadingSpinner />}
+        {stats.isError && <p role="alert" className="border border-ink p-4">Could not load statistics. <button className="link-underline" onClick={() => stats.refetch()}>Try again</button></p>}
+        {cards && (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            {cards.map((card, index) => (
+              <div key={card.title} className={`p-6 ${index === 0 ? 'bg-ink text-white' : 'border border-ink/15 bg-white'}`}>
+                <p className={`eyebrow ${index === 0 ? 'text-white/60' : 'text-ink/50'}`}>{card.title}</p>
+                <p className="mt-4 font-display text-5xl">{card.value}</p>
+              </div>
+            ))}
           </div>
-          <p className="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 mb-2">
-            {stats?.totals?.requests || 0}
-          </p>
-          <div className="h-1 w-32 mx-auto bg-gradient-to-r from-transparent via-cyan-500 to-transparent rounded-full"></div>
-        </div>
-      </div>
+        )}
+      </section>
 
-      {/* Status Cards */}
-      <div>
-        <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
-          <div className="w-1 h-8 bg-gradient-to-b from-cyan-400 to-purple-400 rounded-full"></div>
-          By Status
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {statusCards.map((card) => {
-            const Icon = card.icon;
-            return (
-              <div
-                key={card.title}
-                className={`group relative bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-xl rounded-xl p-6 border ${card.border} hover:scale-105 transition-all duration-300 ${card.shadow} hover:shadow-xl overflow-hidden`}
-              >
-                <div className={`absolute inset-0 bg-gradient-to-br ${card.iconBg} opacity-0 group-hover:opacity-100 transition-opacity`}></div>
-                
-                <div className="relative z-10 flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-semibold text-gray-400 mb-2">{card.title}</p>
-                    <p className={`text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r ${card.gradient}`}>
-                      {card.value}
-                    </p>
-                  </div>
-                  <div className={`p-4 rounded-xl bg-gradient-to-br ${card.iconBg} border ${card.border}`}>
-                    <Icon size={28} className={`text-transparent bg-clip-text bg-gradient-to-r ${card.gradient}`} style={{ WebkitTextStroke: '1px currentColor' }} />
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+      <section aria-labelledby="recent-heading">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+          <h2 id="recent-heading" className="text-3xl">Recent enquiries</h2>
+          <Link className="link-accent" to="/requests">View all requests</Link>
         </div>
-      </div>
+        {recent.isLoading && <LoadingSpinner />}
+        {recent.isError && <p role="alert" className="border border-ink p-4">Could not load recent enquiries. <button className="link-underline" onClick={() => recent.refetch()}>Try again</button></p>}
+        {recent.data && (
+          <div className="border border-ink/15 bg-white">
+            {recent.data.requests.length === 0 ? (
+              <p className="p-8 text-ink/60">No enquiries received yet.</p>
+            ) : (
+              <ul className="divide-y divide-ink/10">
+                {recent.data.requests.map((request) => (
+                  <li key={request._id}>
+                    <Link to={`/requests/${request._id}`} className="flex flex-wrap items-center justify-between gap-4 p-5 transition-colors hover:bg-ink/[0.03]">
+                      <span><span className="block font-medium">{request.name}</span><span className="text-sm text-ink/60">{request.email}</span></span>
+                      <span className="flex flex-wrap items-center gap-3">
+                        <StatusBadge status={request.status} />
+                        <PriorityBadge priority={request.priority} />
+                        <span className="text-sm text-ink/60">{formatDateShort(request.createdAt)}</span>
+                        <ArrowRight size={16} aria-hidden="true" />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </section>
 
-      {/* Priority Cards */}
-      <div>
-        <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
-          <div className="w-1 h-8 bg-gradient-to-b from-purple-400 to-pink-400 rounded-full"></div>
-          By Priority
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {priorityCards.map((card) => (
-            <div
-              key={card.title}
-              className={`group relative bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-xl rounded-xl p-6 border ${card.border} hover:scale-105 transition-all duration-300 overflow-hidden`}
-            >
-              <div className={`absolute inset-0 bg-gradient-to-br ${card.gradient} opacity-0 group-hover:opacity-10 transition-opacity`}></div>
-              
-              <div className="relative z-10 text-center">
-                <p className="text-sm font-semibold text-gray-400 mb-2">{card.title}</p>
-                <p className={`text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r ${card.gradient}`}>
-                  {card.value}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      {stats.data && (
+        <section>
+          <h2 className="eyebrow mb-4">By priority</h2>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {Object.entries({ Low: stats.data.priority.low, Medium: stats.data.priority.medium, High: stats.data.priority.high, Urgent: stats.data.priority.urgent }).map(([label, value]) => (
+              <div key={label} className="border border-ink/15 bg-white p-5"><p className="eyebrow text-ink/50">{label}</p><p className="mt-3 font-display text-4xl">{value}</p></div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 };

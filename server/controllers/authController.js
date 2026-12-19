@@ -27,6 +27,9 @@ exports.login = async (req, res) => {
     if (!user) {
       return res.status(401).json({ message: 'Credenciales inválidas.' });
     }
+    if (req.cloudflareAccessEmail && req.cloudflareAccessEmail !== user.email.toLowerCase()) {
+      return res.status(401).json({ message: 'Credenciales inválidas.' });
+    }
 
     if (!user.isActive) {
       return res.status(403).json({ message: 'Cuenta desactivada. Contacta al administrador.' });

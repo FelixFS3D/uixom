@@ -6,7 +6,9 @@ import LoadingSpinner from '../../components/common/LoadingSpinner';
 import StatusBadge from '../../components/common/StatusBadge';
 import PriorityBadge from '../../components/common/PriorityBadge';
 import { formatDateShort } from '../../utils/formatters';
-import { Search, ChevronLeft, ChevronRight, AlertCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+
+const selectClass = 'field bg-white';
 
 const RequestsListPage = () => {
   const [filters, setFilters] = useState({
@@ -32,7 +34,7 @@ const RequestsListPage = () => {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center h-64">
+      <div className="flex h-64 items-center justify-center">
         <LoadingSpinner size="lg" />
       </div>
     );
@@ -40,126 +42,97 @@ const RequestsListPage = () => {
 
   if (error) {
     return (
-      <div className="bg-red-500/10 border border-red-500/50 text-red-400 px-6 py-4 rounded-xl backdrop-blur-sm">
-        <div className="flex items-center gap-3">
-          <AlertCircle size={20} />
-          <span>Error loading requests</span>
-        </div>
-      </div>
+      <p role="alert" className="border border-ink px-6 py-4">
+        Error loading requests
+      </p>
     );
   }
 
   const { requests = [], pagination = {} } = data || {};
+  const th = 'eyebrow px-4 py-3 text-left text-ink/60';
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-4xl font-bold mb-2">
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">
-            Requests
-          </span>
-        </h1>
-        <p className="text-gray-400">
-          Manage all customer requests
-        </p>
+    <div className="space-y-8">
+      <header>
+        <h1 className="text-4xl sm:text-5xl">Requests</h1>
+        <p className="mt-2 text-ink/60">Manage all customer requests</p>
+      </header>
+
+      <div className="grid gap-6 md:grid-cols-3">
+        <input
+          aria-label="Search requests"
+          placeholder="Search…"
+          value={filters.search}
+          onChange={(e) => handleFilterChange('search', e.target.value)}
+          className="field"
+        />
+        <select
+          aria-label="Filter by status"
+          className={selectClass}
+          value={filters.status}
+          onChange={(e) => handleFilterChange('status', e.target.value)}
+        >
+          <option value="">All statuses</option>
+          <option value="new">New</option>
+          <option value="in_progress">In Progress</option>
+          <option value="done">Completed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <select
+          aria-label="Filter by priority"
+          className={selectClass}
+          value={filters.priority}
+          onChange={(e) => handleFilterChange('priority', e.target.value)}
+        >
+          <option value="">All priorities</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="urgent">Urgent</option>
+        </select>
       </div>
 
-      {/* Filters */}
-      <div className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-xl rounded-xl p-6 border border-gray-700/50">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="relative">
-            <input
-              placeholder="Search..."
-              value={filters.search}
-              onChange={(e) => handleFilterChange('search', e.target.value)}
-              className="w-full px-4 py-3 pl-10 bg-gray-900/50 border border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500 text-white placeholder-gray-500 transition-all"
-            />
-            <Search className="absolute left-3 top-3.5 text-gray-500" size={20} />
-          </div>
-
-          <select
-            className="px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500 text-white transition-all"
-            value={filters.status}
-            onChange={(e) => handleFilterChange('status', e.target.value)}
-          >
-            <option value="">All statuses</option>
-            <option value="new">New</option>
-            <option value="in_progress">In Progress</option>
-            <option value="done">Completed</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
-
-          <select
-            className="px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500 text-white transition-all"
-            value={filters.priority}
-            onChange={(e) => handleFilterChange('priority', e.target.value)}
-          >
-            <option value="">All priorities</option>
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
-            <option value="urgent">Urgent</option>
-          </select>
-        </div>
-      </div>
-
-      {/* Table */}
-      <div className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-xl rounded-xl border border-gray-700/50 overflow-hidden">
+      <div className="border border-ink/15">
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-gray-900/50 border-b border-gray-700/50">
+            <thead className="border-b border-ink">
               <tr>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-cyan-400 uppercase tracking-wider">
-                  Customer
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-cyan-400 uppercase tracking-wider">
-                  Email
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-cyan-400 uppercase tracking-wider">
-                  Status
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-cyan-400 uppercase tracking-wider">
-                  Priority
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-cyan-400 uppercase tracking-wider">
-                  Date
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-cyan-400 uppercase tracking-wider">
-                  Actions
+                <th className={th}>Customer</th>
+                <th className={th}>Email</th>
+                <th className={th}>Status</th>
+                <th className={th}>Priority</th>
+                <th className={th}>Date</th>
+                <th className={th}>
+                  <span className="sr-only">Actions</span>
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-700/50">
+            <tbody className="divide-y divide-ink/10">
               {requests.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className="px-6 py-12 text-center text-gray-500">
+                  <td colSpan="6" className="px-4 py-12 text-center text-ink/50">
                     No requests found
                   </td>
                 </tr>
               ) : (
                 requests.map((request) => (
-                  <tr key={request._id} className="hover:bg-gray-800/30 transition-colors">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm font-medium text-white">{request.name}</div>
-                      <div className="text-sm text-gray-400">{request.phone}</div>
+                  <tr key={request._id} className="transition-colors hover:bg-ink/[0.03]">
+                    <td className="whitespace-nowrap px-4 py-4">
+                      <div className="text-sm font-medium">{request.name}</div>
+                      <div className="text-sm text-ink/55">{request.phone}</div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
-                      {request.email}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td className="whitespace-nowrap px-4 py-4 text-sm text-ink/75">{request.email}</td>
+                    <td className="whitespace-nowrap px-4 py-4">
                       <StatusBadge status={request.status} />
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td className="whitespace-nowrap px-4 py-4">
                       <PriorityBadge priority={request.priority} />
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
+                    <td className="whitespace-nowrap px-4 py-4 text-sm text-ink/55">
                       {formatDateShort(request.createdAt)}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                      <Link
-                        to={`/solicitudes/${request._id}`}
-                        className="text-cyan-400 hover:text-cyan-300 transition-colors"
-                      >
+                    <td className="whitespace-nowrap px-4 py-4 text-sm font-medium">
+                      <Link to={`/requests/${request._id}`} className="link-underline">
                         View details
                       </Link>
                     </td>
@@ -170,37 +143,35 @@ const RequestsListPage = () => {
           </table>
         </div>
 
-        {/* Pagination */}
         {pagination.pages > 1 && (
-          <div className="border-t border-gray-700/50 px-6 py-4">
-            <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-400">
-                Showing <span className="font-medium text-white">{(pagination.page - 1) * pagination.limit + 1}</span> to{' '}
-                <span className="font-medium text-white">
-                  {Math.min(pagination.page * pagination.limit, pagination.total)}
-                </span>{' '}
-                of <span className="font-medium text-white">{pagination.total}</span> results
-              </div>
-
-              <div className="flex gap-2">
-                <button
-                  onClick={() => handlePageChange(pagination.page - 1)}
-                  disabled={pagination.page === 1}
-                  className="px-3 py-2 bg-gray-800/50 border border-gray-700 rounded-lg hover:bg-gray-700/50 disabled:opacity-50 disabled:cursor-not-allowed text-white transition-all"
-                >
-                  <ChevronLeft size={20} />
-                </button>
-                <span className="px-4 py-2 text-sm text-gray-300">
-                  Page {pagination.page} of {pagination.pages}
-                </span>
-                <button
-                  onClick={() => handlePageChange(pagination.page + 1)}
-                  disabled={pagination.page === pagination.pages}
-                  className="px-3 py-2 bg-gray-800/50 border border-gray-700 rounded-lg hover:bg-gray-700/50 disabled:opacity-50 disabled:cursor-not-allowed text-white transition-all"
-                >
-                  <ChevronRight size={20} />
-                </button>
-              </div>
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ink/15 px-4 py-4">
+            <p className="text-sm text-ink/60">
+              Showing {(pagination.page - 1) * pagination.limit + 1} to{' '}
+              {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total}{' '}
+              results
+            </p>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                aria-label="Previous page"
+                onClick={() => handlePageChange(pagination.page - 1)}
+                disabled={pagination.page === 1}
+                className="border border-ink/30 p-2 transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <span className="text-sm">
+                Page {pagination.page} of {pagination.pages}
+              </span>
+              <button
+                type="button"
+                aria-label="Next page"
+                onClick={() => handlePageChange(pagination.page + 1)}
+                disabled={pagination.page === pagination.pages}
+                className="border border-ink/30 p-2 transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronRight size={18} />
+              </button>
             </div>
           </div>
         )}

@@ -4,6 +4,9 @@ const authController = require('../controllers/authController');
 const { authenticate } = require('../middleware/auth');
 const validateBody = require('../middleware/validateBody');
 const { loginSchema, updateProfileSchema } = require('../validators/authSchemas');
+const requireCloudflareAccess = require('../middleware/cloudflareAccess');
+
+router.use(requireCloudflareAccess);
 
 // ─── Swagger ────────────────────────────────────────────────
 

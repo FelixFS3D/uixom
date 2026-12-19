@@ -38,12 +38,12 @@ export const formatRelativeTime = (date) => {
  */
 export const getStatusColor = (status) => {
   const colors = {
-    new: 'bg-blue-100 text-blue-800',
-    in_progress: 'bg-yellow-100 text-yellow-800',
-    done: 'bg-green-100 text-green-800',
-    cancelled: 'bg-red-100 text-red-800',
+    new: 'border border-ink bg-ink text-white',
+    in_progress: 'border border-ink text-ink',
+    done: 'border border-ink/30 bg-ink/10 text-ink',
+    cancelled: 'border border-ink/30 text-ink/50 line-through',
   };
-  return colors[status] || 'bg-gray-100 text-gray-800';
+  return colors[status] || 'border border-ink/30 text-ink';
 };
 
 /**
@@ -53,12 +53,12 @@ export const getStatusColor = (status) => {
  */
 export const getPriorityColor = (priority) => {
   const colors = {
-    low: 'bg-gray-100 text-gray-800',
-    medium: 'bg-blue-100 text-blue-800',
-    high: 'bg-orange-100 text-orange-800',
-    urgent: 'bg-red-100 text-red-800',
+    low: 'border border-ink/30 text-ink/60',
+    medium: 'border border-ink/60 text-ink',
+    high: 'border border-ink bg-ink/10 font-semibold text-ink',
+    urgent: 'border border-ink bg-ink font-semibold text-white',
   };
-  return colors[priority] || 'bg-gray-100 text-gray-800';
+  return colors[priority] || 'border border-ink/30 text-ink';
 };
 
 /**

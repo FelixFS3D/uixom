@@ -7,11 +7,16 @@ export default {
   theme: {
     extend: {
       colors: {
-        'neon-cyan': '#22d3ee',
-        'neon-purple': '#a855f7',
+        ink: '#111111',
+        paper: '#FAFAFA',
+        accent: { DEFAULT: '#22D3EE', dark: '#06B6D4', text: '#0E7490' },
       },
-      animation: {
-        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+      fontFamily: {
+        display: ['"Instrument Serif"', 'Georgia', 'serif'],
+        sans: ['"Hanken Grotesk Variable"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+      },
+      letterSpacing: {
+        label: '0.16em',
       },
     },
   },

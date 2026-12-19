@@ -4,6 +4,7 @@ const app = require('../app');
 const User = require('../models/User');
 const Request = require('../models/Request');
 const jwt = require('jsonwebtoken');
+require('../testSetup');
 
 // Helper to generate a valid JWT for testing
 const generateTestToken = (user) => {
@@ -65,6 +66,19 @@ describe('POST /api/requests', () => {
     expect(res.body).toHaveProperty('_id');
     expect(res.body.name).toBe(newRequest.name);
     expect(res.body.email).toBe(newRequest.email);
+  });
+
+  it('should create a request without a phone number', async () => {
+    const res = await request(app)
+      .post('/api/public/requests')
+      .send({
+        name: 'Juan Pérez',
+        email: 'juan@example.com',
+        description: 'Necesito una página web para mi negocio.'
+      });
+
+    expect(res.statusCode).toBe(201);
+    expect(res.body.phone).toBeUndefined();
   });
 
   it('should return 400 if name is missing', async () => {
@@ -242,6 +256,129 @@ describe('GET /api/requests sorting', () => {
     // Alphabetical order: cancelled < done < in_progress
     expect(filteredStatuses).toEqual(['cancelled', 'done', 'in_progress']);
     expect(res.body.sort).toEqual({ sortBy: 'status', sortOrder: 'asc' });
+  });
+});
+
+describe('Request assignment', () => {
+  let enquiry;
+  let client;
+  let inactiveAdmin;
+
+  beforeAll(async () => {
+    enquiry = await Request.create({ name: 'Assignment Test', email: 'assignment-test@example.com', description: 'Testing request assignment' });
+    client = await User.create({ name: 'Assignment Client', email: 'assignment-client@example.com', password: 'password123', role: 'client' });
+    inactiveAdmin = await User.create({ name: 'Inactive Admin', email: 'assignment-inactive@example.com', password: 'password123', role: 'admin', isActive: false });
+  });
+
+  afterAll(async () => {
+    await Request.deleteOne({ _id: enquiry._id });
+    await User.deleteMany({ _id: { $in: [client._id, inactiveAdmin._id] } });
+  });
+
+  it('assigns an active administrator and allows unassignment', async () => {
+    const assigned = await request(app).patch(`/api/requests/${enquiry._id}`)
+      .set('Authorization', `Bearer ${adminToken}`).send({ assignedTo: adminUser._id });
+    expect(assigned.statusCode).toBe(200);
+    expect(assigned.body.assignedTo._id).toBe(adminUser._id.toString());
+
+    const unassigned = await request(app).patch(`/api/requests/${enquiry._id}`)
+      .set('Authorization', `Bearer ${adminToken}`).send({ assignedTo: null });
+    expect(unassigned.statusCode).toBe(200);
+    expect(unassigned.body.assignedTo).toBeNull();
+  });
+
+  it('updates status and priority and saves an internal note', async () => {
+    const updated = await request(app).patch(`/api/requests/${enquiry._id}`)
+      .set('Authorization', `Bearer ${adminToken}`).send({ status: 'in_progress', priority: 'high' });
+    expect(updated.statusCode).toBe(200);
+    expect(updated.body.status).toBe('in_progress');
+    expect(updated.body.priority).toBe('high');
+
+    const note = await request(app).post(`/api/requests/${enquiry._id}/notes`)
+      .set('Authorization', `Bearer ${adminToken}`).send({ text: 'Follow up by email' });
+    expect(note.statusCode).toBe(201);
+    expect(note.body).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Follow up by email' })]));
+  });
+
+  it.each(['invalid', 'client', 'inactive'])('rejects invalid assignee: %s', async (kind) => {
+    const value = kind === 'client' ? client._id : kind === 'inactive' ? inactiveAdmin._id : 'invalid';
+    const res = await request(app).patch(`/api/requests/${enquiry._id}`)
+      .set('Authorization', `Bearer ${adminToken}`).send({ assignedTo: value });
+    expect(res.statusCode).toBe(400);
+  });
+});
+
+describe('User access management', () => {
+  let superAdmin;
+  let superToken;
+  let client;
+
+  beforeAll(async () => {
+    superAdmin = await User.create({ name: 'Test Super Admin', email: 'dashboard-super@example.com', password: 'password123', role: 'super_admin' });
+    client = await User.create({ name: 'Test Client', email: 'dashboard-client@example.com', password: 'password123', role: 'client' });
+    superToken = generateTestToken(superAdmin);
+  });
+
+  afterAll(async () => {
+    await User.deleteMany({ _id: { $in: [superAdmin._id, client._id] } });
+  });
+
+  it('allows a super admin to change role and activate or deactivate a user', async () => {
+    const updated = await request(app).put(`/api/users/${client._id}`)
+      .set('Authorization', `Bearer ${superToken}`).send({ role: 'admin', isActive: false });
+    expect(updated.statusCode).toBe(200);
+    expect(updated.body.user.role).toBe('admin');
+    expect(updated.body.user.isActive).toBe(false);
+    const activated = await request(app).put(`/api/users/${client._id}`)
+      .set('Authorization', `Bearer ${superToken}`).send({ isActive: true });
+    expect(activated.statusCode).toBe(200);
+    expect(activated.body.user.isActive).toBe(true);
+  });
+
+  it('allows a super admin to create an administrator', async () => {
+    const res = await request(app).post('/api/users')
+      .set('Authorization', `Bearer ${superToken}`)
+      .send({ name: 'New Admin', email: 'dashboard-created@example.com', password: 'long-test-password', role: 'admin' });
+    expect(res.statusCode).toBe(201);
+    expect(res.body.user.role).toBe('admin');
+    expect(res.body.user.password).toBeUndefined();
+    await User.deleteOne({ _id: res.body.user._id });
+  });
+
+  it('rejects short passwords and passwords exceeding the bcrypt byte limit', async () => {
+    for (const password of ['short', 'é'.repeat(40)]) {
+      const res = await request(app).post('/api/users')
+        .set('Authorization', `Bearer ${superToken}`)
+        .send({ name: 'New Admin', email: 'dashboard-created@example.com', password, role: 'admin' });
+      expect(res.statusCode).toBe(400);
+    }
+  });
+
+  it('prevents self-demotion and self-deactivation', async () => {
+    for (const change of [{ role: 'client' }, { isActive: false }]) {
+      const res = await request(app).put(`/api/users/${superAdmin._id}`)
+        .set('Authorization', `Bearer ${superToken}`).send(change);
+      expect(res.statusCode).toBe(400);
+    }
+  });
+
+  it('prevents an admin from promoting a user to admin', async () => {
+    const res = await request(app).put(`/api/users/${client._id}`)
+      .set('Authorization', `Bearer ${adminToken}`).send({ role: 'admin' });
+    expect(res.statusCode).toBe(403);
+  });
+
+  it('preserves a password on profile edits and hashes a new password', async () => {
+    const user = await User.findById(client._id).select('+password');
+    user.name = 'Updated Client';
+    await user.save();
+    expect(await user.comparePassword('password123')).toBe(true);
+
+    user.password = 'new-test-password';
+    await user.save();
+    const saved = await User.findById(client._id).select('+password');
+    expect(await saved.comparePassword('new-test-password')).toBe(true);
+    expect(await saved.comparePassword('password123')).toBe(false);
   });
 });
 

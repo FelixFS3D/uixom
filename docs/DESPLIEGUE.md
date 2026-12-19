@@ -1,5 +1,9 @@
 # 🚀 Guía de Despliegue en Producción - UIXOM
 
+> **Atención:** esta guía contiene ejemplos históricos y no refleja necesariamente el servidor
+> actual. Antes de desplegar, sigue la sección «Panel administrativo y Cloudflare Access» de
+> [SEGURIDAD.md](SEGURIDAD.md). No ejecutes el Compose antiguo ni expongas Mongo Express.
+
 > **Stack de Producción:** Hetzner VPS + MongoDB Atlas + Cloudflare + IONOS + Resend  
 > **Tiempo estimado:** 3-4 horas (primera vez)  
 > **Costo mensual:** €4-6/mes

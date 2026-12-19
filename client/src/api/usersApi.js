@@ -10,6 +10,23 @@ export const getUsers = async (params = {}) => {
   return response.data;
 };
 
+export const getActiveAdmins = async () => {
+  const fetchRole = async (role) => {
+    const users = [];
+    let page = 1;
+    let pages;
+    do {
+      const result = await getUsers({ role, isActive: true, page, limit: 100 });
+      users.push(...result.users);
+      pages = result.pagination.pages;
+      page += 1;
+    } while (page <= pages);
+    return users;
+  };
+  const groups = await Promise.all(['admin', 'super_admin'].map(fetchRole));
+  return groups.flat();
+};
+
 /**
  * Get user by ID (admin only)
  * @param {string} id 

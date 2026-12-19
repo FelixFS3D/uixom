@@ -1,68 +1,38 @@
 import useAuthStore from '../../store/authStore';
 import { getRoleLabel } from '../../utils/formatters';
-import { User, Mail, Shield } from 'lucide-react';
 
 const ProfilePage = () => {
   const { user } = useAuthStore();
 
   if (!user) return null;
 
+  const rows = [
+    { label: 'Name', value: user.name },
+    { label: 'Email', value: user.email },
+    {
+      label: 'Role',
+      value: `${getRoleLabel(user.role)} · ${user.role === 'super_admin' ? 'Full access' : 'Admin access'}`,
+    },
+  ];
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-4xl font-bold mb-2">
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">
-            My Profile
-          </span>
-        </h1>
-        <p className="text-gray-400">
-          Your account information
-        </p>
-      </div>
+    <div className="space-y-10">
+      <header>
+        <h1 className="text-4xl sm:text-5xl">My profile</h1>
+        <p className="mt-2 text-ink/60">Your account information</p>
+      </header>
 
-      <div className="max-w-2xl">
-        <div className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-xl rounded-2xl border border-gray-700/50 overflow-hidden">
-          <div className="px-6 py-5 border-b border-gray-700/50">
-            <h2 className="text-xl font-semibold text-white">Personal Information</h2>
+      <dl className="max-w-2xl">
+        {rows.map((row) => (
+          <div
+            key={row.label}
+            className="grid gap-1 border-t border-ink/15 py-5 last:border-b sm:grid-cols-[8rem_1fr] sm:gap-6"
+          >
+            <dt className="eyebrow pt-1 text-ink/50">{row.label}</dt>
+            <dd className="text-lg">{row.value}</dd>
           </div>
-          <div className="p-6 space-y-6">
-            <div className="flex items-center gap-4 p-4 bg-gray-800/30 rounded-xl border border-gray-700/30">
-              <div className="w-12 h-12 bg-gradient-to-br from-cyan-500/20 to-purple-500/20 rounded-xl flex items-center justify-center border border-cyan-500/30">
-                <User className="text-cyan-400" size={24} />
-              </div>
-              <div>
-                <p className="text-sm text-gray-400 mb-1">Name</p>
-                <p className="font-semibold text-white text-lg">{user.name}</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-4 p-4 bg-gray-800/30 rounded-xl border border-gray-700/30">
-              <div className="w-12 h-12 bg-gradient-to-br from-cyan-500/20 to-purple-500/20 rounded-xl flex items-center justify-center border border-cyan-500/30">
-                <Mail className="text-cyan-400" size={24} />
-              </div>
-              <div>
-                <p className="text-sm text-gray-400 mb-1">Email</p>
-                <p className="font-semibold text-white text-lg">{user.email}</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-4 p-4 bg-gray-800/30 rounded-xl border border-gray-700/30">
-              <div className="w-12 h-12 bg-gradient-to-br from-cyan-500/20 to-purple-500/20 rounded-xl flex items-center justify-center border border-cyan-500/30">
-                <Shield className="text-cyan-400" size={24} />
-              </div>
-              <div>
-                <p className="text-sm text-gray-400 mb-1">Role</p>
-                <div className="flex items-center gap-2">
-                  <p className="font-semibold text-white text-lg">{getRoleLabel(user.role)}</p>
-                  <span className="px-3 py-1 bg-gradient-to-r from-cyan-500/20 to-purple-500/20 text-cyan-400 rounded-lg border border-cyan-500/30 text-sm">
-                    {user.role === 'super_admin' ? 'Full Access' : 'Admin Access'}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+        ))}
+      </dl>
     </div>
   );
 };

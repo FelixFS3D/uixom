@@ -2,11 +2,11 @@ import api from './axios';
 
 /**
  * Create a new request (public - no auth needed)
- * @param {Object} data - { name, phone, email, description }
+ * @param {Object} data - { name, email, description, phone? }
  * @returns {Promise} Created request
  */
 export const createRequest = async (data) => {
-  const response = await api.post('/api/requests', data);
+  const response = await api.post('/api/public/requests', data);
   return response.data;
 };
 

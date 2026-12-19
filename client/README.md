@@ -19,6 +19,10 @@ Frontend SPA (Single Page Application) construido con React, Vite y Tailwind CSS
 
 ## ✨ Características
 
+- Panel privado en `/login`: estadísticas y solicitudes recientes, gestión de estado, prioridad,
+  notas y asignación a administradores activos.
+- Gestión de cuentas, roles y activación para superadministradores; las cuentas de cliente no
+  tienen acceso al panel. La propia cuenta no puede desactivarse ni cambiar su propio rol.
 - ✅ React 18 con Hooks
 - ✅ Vite para desarrollo ultra-rápido
 - ✅ Tailwind CSS para estilos utility-first
@@ -218,27 +222,25 @@ const response = await apiClient.get('/users');
 | Ruta | Componente | Descripción |
 |------|------------|-------------|
 | `/` | HomePage | Landing page |
+| `/contact` | ContactPage | Contacto |
 | `/login` | LoginPage | Login |
-| `/register` | RegisterPage | Registro |
 
 ### Rutas Privadas (Requieren Autenticación)
 
 | Ruta | Componente | Roles | Descripción |
 |------|------------|-------|-------------|
-| `/dashboard` | DashboardPage | user, manager, admin | Dashboard principal |
-| `/requests` | RequestsListPage | user, manager, admin | Lista de solicitudes |
-| `/requests/new` | CreateRequestPage | user, manager, admin | Nueva solicitud |
-| `/requests/:id` | RequestDetailPage | user, manager, admin | Detalle de solicitud |
-| `/users` | UsersListPage | manager, admin | Lista de usuarios |
-| `/users/:id` | UserDetailPage | manager, admin | Detalle de usuario |
-| `/profile` | ProfilePage | user, manager, admin | Perfil del usuario |
+| `/dashboard` | DashboardPage | admin, super_admin | Dashboard principal |
+| `/requests` | RequestsListPage | admin, super_admin | Lista de solicitudes |
+| `/requests/:id` | RequestDetailPage | admin, super_admin | Detalle de solicitud |
+| `/users` | UsersListPage | super_admin | Lista de usuarios |
+| `/profile` | ProfilePage | admin, super_admin | Perfil del usuario |
 
 ### Protección de Rutas
 
 Las rutas están protegidas con el componente `ProtectedRoute`:
 
 ```jsx
-<ProtectedRoute allowedRoles={['admin', 'manager']}>
+<ProtectedRoute requiredRole="super_admin">
   <UsersListPage />
 </ProtectedRoute>
 ```

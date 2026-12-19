@@ -5,6 +5,7 @@ const { authenticate } = require('../middleware/auth');
 const { authorize } = require('../middleware/roles');
 const validateBody = require('../middleware/validateBody');
 const { requestSchema, noteSchema } = require('../validators/requestSchemas');
+const requireCloudflareAccess = require('../middleware/cloudflareAccess');
 
 /**
  * @swagger
@@ -14,7 +15,6 @@ const { requestSchema, noteSchema } = require('../validators/requestSchemas');
  *       type: object
  *       required:
  *         - name
- *         - phone
  *         - email
  *         - description
  *       properties:
@@ -83,7 +83,7 @@ const { requestSchema, noteSchema } = require('../validators/requestSchemas');
  *         application/json:
  *           schema:
  *             type: object
- *             required: [name, phone, email, description]
+ *             required: [name, email, description]
  *             properties:
  *               name:
  *                 type: string
@@ -107,6 +107,7 @@ const { requestSchema, noteSchema } = require('../validators/requestSchemas');
  *         description: Error del servidor
  */
 router.post('/', validateBody(requestSchema), controller.createRequest);
+router.use(requireCloudflareAccess);
 
 /**
  * @swagger

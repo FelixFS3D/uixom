@@ -1,75 +1,49 @@
-/**
- * Script to create the initial super_admin user
- *
- * Usage: node scripts/createAdmin.js
- *
- * You can customize via environment variables:
- *   ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD
- */
-
 require('dotenv').config();
 const mongoose = require('mongoose');
+const Joi = require('joi');
 const User = require('../models/User');
-
-const ADMIN_NAME = process.env.ADMIN_NAME;
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+const createTerminal = require('./adminTerminal');
+const { passwordSchema } = require('../validators/userSchemas');
 
 async function createAdmin() {
+  if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is required.');
+  const terminal = createTerminal();
+
   try {
-    const mongoURI = process.env.MONGODB_URI;
-    await mongoose.connect(mongoURI);
-    console.log('Connected to MongoDB');
-
-    // Check if super_admin already exists
-    const existingAdmin = await User.findOne({ role: 'super_admin' });
-    if (existingAdmin) {
-      console.log(`\nSuper admin already exists: ${existingAdmin.email}`);
-      console.log('If you need to create another one, remove the existing one first.');
-      await mongoose.connection.close();
-      process.exit(0);
+    const name = (await terminal.question('Name: ')).trim();
+    const email = (await terminal.question('Email: ')).trim().toLowerCase();
+    const password = await terminal.passwordQuestion('Password (at least 12 characters): ');
+    const confirmation = await terminal.passwordQuestion('Confirm password: ');
+    const { error } = Joi.object({
+      name: Joi.string().min(2).max(100).required(),
+      email: Joi.string().email().required(),
+    }).validate({ name, email });
+    if (error) throw new Error('Enter a valid name and email address.');
+    if (passwordSchema.required().validate(password).error) {
+      throw new Error('Password must have at least 12 characters and at most 72 UTF-8 bytes.');
     }
+    if (password !== confirmation) throw new Error('Passwords do not match.');
 
-    // Check if email is taken
-    const existingUser = await User.findOne({ email: ADMIN_EMAIL });
-    if (existingUser) {
-      console.log(`\nUser with email ${ADMIN_EMAIL} already exists with role: ${existingUser.role}`);
-      console.log('Upgrading to super_admin...');
-      existingUser.role = 'super_admin';
-      await existingUser.save();
-      console.log('Done! User upgraded to super_admin.');
-      await mongoose.connection.close();
-      process.exit(0);
+    await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
+    if (await User.exists({ role: 'super_admin' })) {
+      throw new Error('A super administrator already exists. Sign in to manage users; no account was changed.');
     }
-
-    // Create new super_admin
-    const admin = new User({
-      name: ADMIN_NAME,
-      email: ADMIN_EMAIL,
-      password: ADMIN_PASSWORD,
-      role: 'super_admin',
-      isActive: true,
-    });
-
-    await admin.save();
-
-    console.log('\n========================================');
-    console.log('  SUPER ADMIN CREATED SUCCESSFULLY');
-    console.log('========================================');
-    console.log(`  Name:     ${ADMIN_NAME}`);
-    console.log(`  Email:    ${ADMIN_EMAIL}`);
-    console.log(`  Password: ${ADMIN_PASSWORD}`);
-    console.log(`  Role:     super_admin`);
-    console.log('========================================');
-    console.log('\n⚠️  IMPORTANT: Change the default password after first login!\n');
-
-    await mongoose.connection.close();
-    process.exit(0);
-  } catch (err) {
-    console.error('Error creating admin:', err.message);
-    await mongoose.connection.close();
-    process.exit(1);
+    if (await User.exists({ email })) {
+      throw new Error('An account with that email already exists. No account was changed.');
+    }
+    await User.create({ name, email, password, role: 'super_admin', isActive: true });
+    console.log('Super administrator created.');
+  } finally {
+    terminal.close();
+    await mongoose.disconnect();
   }
 }
 
-createAdmin();
+if (require.main === module) {
+  createAdmin().catch((error) => {
+    console.error(`Could not create super administrator: ${error.message}`);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = createAdmin;

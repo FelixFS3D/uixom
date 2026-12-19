@@ -1,369 +1,193 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import Button from '../../components/common/Button';
-import { ArrowRight, Zap, Briefcase, Layers, MonitorSmartphone, Database, Cpu, Server, X } from 'lucide-react';
-import uiLogo from '../../assets/ui.png';
-import xLogo from '../../assets/x.png';
-import omLogo from '../../assets/om.png';
+import { ArrowRight } from 'lucide-react';
+import { CONTACT_DETAILS } from '../../utils/constants';
+import { services } from '../../utils/services';
+import BrowserMockup from '../../components/common/BrowserMockup';
 
-const HomePage = () => {
-  const [selectedFeature, setSelectedFeature] = useState(null);
+const process = [
+  {
+    title: 'Discovery & Business Audit',
+    text: 'We learn how your business actually runs, where time and money leak, and what the product must achieve.',
+  },
+  {
+    title: 'Architecture & UI/UX Design',
+    text: 'We plan the system and design the interface together, so every screen has a reason to exist.',
+  },
+  {
+    title: 'Agile Full-Stack Engineering',
+    text: 'Short, visible iterations. You see working software every week, not a reveal at the end.',
+  },
+  {
+    title: 'Cloud Deployment & Support',
+    text: 'We launch on infrastructure you own, monitor it, and stay on hand once the product is live.',
+  },
+];
 
-  const features = [
-    {
-      icon: Briefcase,
-      title: 'Custom Business Operations',
-      description: 'Tailor-made platforms to run your entire business. From bespoke e-commerce solutions to automated appointment and booking systems.',
-      details: {
-        overview: 'We build complete digital ecosystems designed to streamline and automate your business operations from end to end.',
-        capabilities: [
-          'Custom E-Commerce Platforms: Full-featured online stores with payment processing, inventory management, and customer analytics',
-          'Booking & Appointment Systems: Automated scheduling with calendar integration, SMS/email notifications, and client management',
-          'Internal Portals: Employee dashboards, project management tools, and workflow automation',
-          'CRM Solutions: Customer relationship management tailored to your sales process and business model',
-          'Reporting Dashboards: Real-time analytics and business intelligence tools'
-        ],
-        benefits: 'Every solution is built from scratch to match your exact processes, eliminating the need to adapt your business to generic software.'
-      }
-    },
-    {
-      icon: Layers,
-      title: 'End-to-End Engineering',
-      description: 'We do not rely on generic templates. As a full-stack agency, we architect and build your software from the ground up to fit your exact needs.',
-      details: {
-        overview: 'Full-stack engineering means we own the entire technical lifecycle, ensuring seamless integration between your business logic and the user interface.',
-        capabilities: [
-          'Frontend Development: Modern React interfaces with responsive design and intuitive UX',
-          'Backend Architecture: Robust Node.js/Express or Java Spring Boot servers with RESTful APIs',
-          'Database Design: Optimized SQL or NoSQL databases structured for your data relationships',
-          'DevOps & Deployment: Containerized applications with CI/CD pipelines for reliable updates',
-          'Security Implementation: Authentication, authorization, encryption, and compliance measures'
-        ],
-        benefits: 'Eliminating vendor lock-in and middleware costs while maintaining complete vertical control over your software assets.'
-      }
-    },
-    {
-      icon: MonitorSmartphone,
-      title: 'Intuitive User Experiences',
-      description: 'We believe that "less is more". Clean, minimalist, and lightning-fast interfaces designed for maximum usability and conversion.',
-      details: {
-        overview: 'User experience is not an afterthought. We design interfaces that are beautiful, functional, and convert visitors into customers.',
-        capabilities: [
-          'Responsive Design: Pixel-perfect layouts that work flawlessly on desktop, tablet, and mobile',
-          'Performance Optimization: Lightning-fast load times with code splitting and lazy loading',
-          'Accessibility Standards: WCAG compliant interfaces that work for all users',
-          'User Research: Data-driven design decisions based on user behavior and analytics',
-          'Interactive Prototypes: Test and refine the user journey before development begins'
-        ],
-        benefits: 'Faster load times mean lower bounce rates. Intuitive navigation means higher conversion. Simple design means happier users.'
-      }
-    },
-    {
-      icon: Database,
-      title: 'Intelligent Data Management',
-      description: 'Robust and scalable architectures to organize your most valuable asset: your data. We ensure your information is perfectly structured and secure.',
-      details: {
-        overview: 'Your data is your competitive advantage. We design database schemas and data workflows that scale with your business growth.',
-        capabilities: [
-          'Schema Design: Normalized relational databases or flexible NoSQL structures optimized for your queries',
-          'Data Migration: Safely transfer existing data from legacy systems with validation and integrity checks',
-          'API Integration: Connect third-party services and synchronize data across platforms',
-          'Backup & Recovery: Automated backup strategies with point-in-time recovery capabilities',
-          'Data Analytics: Transform raw data into actionable insights with custom reporting tools'
-        ],
-        benefits: 'Well-structured data enables faster queries, easier scaling, and better decision-making across your organization.'
-      }
-    },
-    {
-      icon: Cpu,
-      title: 'Secure AI Prototyping',
-      description: 'We develop and train custom Artificial Intelligence solutions in our private R&D lab, guaranteeing your business logic remains strictly confidential.',
-      details: {
-        overview: 'Artificial Intelligence development in a completely isolated environment. Your proprietary data and business logic never leave our private infrastructure.',
-        capabilities: [
-          'Custom Model Training: Train AI models on your specific data without sending it to third-party cloud services',
-          'Natural Language Processing: Build chatbots, sentiment analysis, and document processing systems',
-          'Computer Vision: Image recognition, object detection, and automated quality control systems',
-          'Predictive Analytics: Forecasting models for demand, churn, and business outcomes',
-          'Private Infrastructure: All AI training and inference runs on dedicated, isolated private hardware'
-        ],
-        benefits: 'Complete data sovereignty. Zero risk of intellectual property leakage. Full compliance with data protection regulations.'
-      }
-    },
-    {
-      icon: Server,
-      title: 'Private Infrastructure Setup',
-      description: 'Require ultimate control? We design, source, and deploy dedicated on-premise servers and private AI environments directly into your offices.',
-      details: {
-        overview: 'For organizations requiring absolute data sovereignty, we architect and deploy enterprise-grade physical infrastructure within your own premises.',
-        capabilities: [
-          'Hardware Engineering: Specification and sourcing of high-performance nodes (Z-series workstations & Rack servers)',
-          'Virtualization Layer: Robust Proxmox/Type-1 Hypervisor environments for maximum resource efficiency',
-          'Network Architecture: Design secure, high-performance network topologies with redundancy',
-          'On-Premise Deployment: Install, configure, and secure physical infrastructure in your facilities',
-          'Private AI Clusters: Dedicated GPU servers for running AI models without cloud dependencies',
-          'Maintenance & Support: Ongoing monitoring, updates, and technical support for your infrastructure'
-        ],
-        benefits: 'Shift from unpredictable monthly cloud subscriptions to a high-performance owned asset. Total data ownership and zero reliance on third-party uptimes.'
-      }
-    },
-  ];
-
-  return (
-    <div className="bg-gray-900 text-white">
-      {/* Hero Section */}
-      <section className="relative h-screen overflow-hidden">
-  {/* Diagonal Background */}
-  <div className="absolute inset-0">
-    <div
-      className="absolute inset-0 bg-white"
-      style={{ clipPath: "polygon(0 0, 0 100%, 100% 0)" }}
-    ></div>
-    <div
-      className="absolute inset-0 bg-gray-900"
-      style={{ clipPath: "polygon(0 100%, 100% 100%, 100% 0)" }}
-    ></div>
-  </div>
-
-  <div className="relative z-10 h-full max-w-7xl w-full mx-auto px-6 lg:px-8">
-    <div className="grid lg:grid-cols-2 h-full">
-
-      {/* Columna izquierda — lado blanco: h2 arriba a la izquierda */}
-      <div className="flex items-start justify-start pt-32">
-        <h2 className="text-left text-5xl md:text-7xl font-bold leading-tight bg-gradient-to-r from-cyan-700 to-purple-700 bg-clip-text text-transparent">
-          Future-Ready
-          <br />
-          Digital
-          <br />Solutions
-        </h2>
-      </div>
-
-      {/* Columna derecha — lado azul: p y botones anclados abajo a la derecha */}
-      <div className="flex flex-col items-end justify-end pb-20 pt-32 text-right">
-        <p className="text-xl text-gray-300 leading-relaxed mb-10 max-w-lg">
-          Transforming innovative ideas into
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400 font-semibold">
-            {" "}bespoke, privacy-first web applications{" "}
-          </span>
-          for UK businesses.
-        </p>
-
-        <div className="flex flex-wrap gap-4 justify-end">
-          <Link to="/contacto">
-            <button className="group relative px-8 py-4 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-xl font-semibold text-white shadow-lg shadow-cyan-500/40 hover:scale-105 transition-all duration-300">
-              Start Your Project
-            </button>
-          </Link>
+const HomePage = () => (
+  <>
+    {/* Hero */}
+    <section className="relative overflow-hidden lg:bg-ink">
+      <div aria-hidden="true" className="absolute inset-0 hidden bg-paper lg:block [clip-path:polygon(0_0,69%_0,42%_100%,0_100%)]" />
+      <div className="relative mx-auto grid min-h-[calc(100vh-73px)] max-w-7xl lg:grid-cols-2">
+        <div className="px-5 pb-16 pt-20 sm:px-8 lg:pb-28 lg:pt-28">
+          <p className="eyebrow mb-8">Software studio · Woodbridge, Suffolk</p>
+          <h1 className="max-w-xl text-5xl leading-[1.02] sm:text-6xl lg:text-7xl">
+            Software made to measure, <em>never off the peg.</em>
+          </h1>
         </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-      {/* Features Section */}  
-      <section id="features" className="py-32 bg-gradient-to-b from-gray-950 to-gray-900 relative">
-        
-        <div
-  className="absolute inset-0 bg-gray-900"
-  style={{
-    clipPath: 'polygon(0 0, 100% 0, 100% 100%)',
-  }}
-/>
-
-<div
-  className="absolute inset-0 bg-white"
-  style={{
-    clipPath: 'polygon(0 0, 0 100%, 100% 100%)',
-  }}
-/>
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-20">
-         
-            <h2 className="text-5xl md:text-6xl font-bold mb-6">
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-gray-100 to-gray-300">
-                Crafting Technology that
-              </span>
-              <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">
-                Empowers Your Business
-              </span>
-            </h2>
-            <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-              From rock-solid backends to private AI infrastructures, built from the ground up.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map((feature, index) => {
-              const Icon = feature.icon;
-              return (
-                <div
-                  key={index}
-                  onClick={() => setSelectedFeature(feature)}
-                  className="group relative bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-xl rounded-2xl p-8 border border-gray-700/50 hover:border-cyan-500/50 transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-cyan-500/20 cursor-pointer"
-                >
-                  <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 to-purple-500/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                  
-                  <div className="relative z-10">
-                    <div className="w-14 h-14 bg-gradient-to-br from-cyan-500 to-purple-500 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform shadow-lg shadow-cyan-500/50">
-                      <Icon size={28} className="text-white" />
-                    </div>
-                    
-                    <h3 className="text-2xl font-bold mb-3 text-white group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-cyan-400 group-hover:to-purple-400 transition-all">
-                      {feature.title}
-                    </h3>
-                    
-                    <p className="text-gray-400 leading-relaxed">
-                      {feature.description}
-                    </p>
-                    
-                    <div className="mt-4 text-cyan-400 text-sm font-semibold flex items-center gap-2">
-                      Learn More <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-                    </div>
-                  </div>
-
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500/10 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="relative py-32 overflow-hidden">
-        <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-white" style={{ clipPath: 'polygon(0 0, 0 100%, 100% 0)' }}></div>
-          <div className="absolute inset-0 bg-gray-900" style={{ clipPath: 'polygon(0 100%, 100% 100%, 100% 0)' }}></div>
-        </div>
-        
-        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="bg-gradient-to-br from-gray-800/80 to-gray-900/80 backdrop-blur-2xl rounded-3xl p-12 md:p-16 border border-gray-700/50 shadow-2xl">
-            <Zap className="w-16 h-16 mx-auto mb-6 text-cyan-400 animate-pulse" />
-            
-            <h2 className="text-5xl md:text-6xl font-bold mb-6">
-              <span className="text-white">Ready to Scale Your</span>
-              <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400">
-                Digital Infrastructure?
-              </span>
-            </h2>
-            
-            <p className="text-xl md:text-2xl text-gray-300 mb-10 max-w-3xl mx-auto">
-              Let's build secure, fast, and intelligent systems tailored exactly to your business needs.
-            </p>
-
-            <Link to="/contacto">
-              <button className="group relative px-10 py-5 bg-gradient-to-r from-cyan-500 via-purple-500 to-pink-500 rounded-xl font-bold text-white text-xl shadow-2xl shadow-cyan-500/50 hover:shadow-cyan-500/80 transition-all duration-300 hover:scale-105">
-                <span className="relative z-10 flex items-center gap-3 justify-center">
-                  Let's Talk
-                  <ArrowRight className="group-hover:translate-x-2 transition-transform" size={24} aria-hidden="true" />
-                </span>
-                <div className="absolute inset-0 bg-gradient-to-r from-cyan-600 via-purple-600 to-pink-600 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
-              </button>
+        <div className="flex flex-col items-start justify-end bg-ink px-5 py-16 text-white sm:px-8 lg:items-end lg:bg-transparent lg:pb-24 lg:pl-24 lg:text-right">
+          <p className="max-w-md text-lg leading-relaxed text-white/75">
+            UIXOM is an independent engineering studio building bespoke websites, platforms and
+            internal tools for businesses across the United Kingdom. Direct collaboration, from
+            first conversation to live product.
+          </p>
+          <div className="mt-10 flex flex-wrap gap-3 lg:justify-end">
+            <Link to="/contact" className="btn btn-accent">
+              Book a free technical consultation <ArrowRight size={16} />
             </Link>
-
-            <p className="mt-6 text-gray-400 text-sm">
-              I aim to reply within 24 hours. Based in the UK.
-            </p>
+            <a href={CONTACT_DETAILS.whatsappLink} target="_blank" rel="noopener noreferrer" className="btn btn-line-inverse">
+              Message on WhatsApp
+            </a>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      {/* Footer */}
-      <footer className="bg-gray-950 border-t border-gray-800 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <p className="text-gray-400">
-              © {new Date().getFullYear()} <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400 font-bold">UIXOM</span>. Custom Software & Local AI Integration.
-            </p>
-          </div>
-        </div>
-      </footer>
+    {/* Services */}
+    <section id="services" className="scroll-mt-[73px] border-t border-ink/15">
+      <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 md:py-28">
+        <p className="eyebrow mb-4">What we do</p>
+        <h2 className="max-w-2xl text-4xl sm:text-5xl">
+          Business solutions, <em>not just code.</em>
+        </h2>
 
-      {/* Feature Detail Modal */}
-      {selectedFeature && (
-        <div 
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
-          onClick={() => setSelectedFeature(null)}
-        >
-          <div 
-            className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-gradient-to-br from-gray-900 to-gray-950 rounded-3xl border border-gray-700 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Close Button */}
-            <button
-              onClick={() => setSelectedFeature(null)}
-              className="absolute top-6 right-6 z-10 p-2 bg-gray-800/80 hover:bg-gray-700 rounded-full transition-colors"
-              aria-label="Close modal"
-            >
-              <X size={24} className="text-gray-300" />
-            </button>
-
-            {/* Modal Content */}
-            <div className="p-8 md:p-12">
-              {/* Header */}
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-16 h-16 bg-gradient-to-br from-cyan-500 to-purple-500 rounded-xl flex items-center justify-center shadow-lg shadow-cyan-500/50">
-                  <selectedFeature.icon size={32} className="text-white" />
+        <ul className="mt-14 grid border border-ink/15 bg-white md:grid-cols-3 md:divide-x md:divide-ink/15">
+          {services.map((service, i) => {
+            const Icon = service.icon;
+            return (
+              <li
+                key={service.title}
+                className="flex flex-col border-t border-ink/15 p-8 first:border-t-0 md:border-t-0"
+              >
+                <div className="flex items-center justify-between">
+                  <Icon size={22} strokeWidth={1.5} />
+                  <span className="text-sm tabular-nums text-ink/40">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
                 </div>
-                <div>
-                  <h2 className="text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">
-                    {selectedFeature.title}
-                  </h2>
-                </div>
-              </div>
-
-              {/* Overview */}
-              <div className="mb-8">
-                <p className="text-lg text-gray-300 leading-relaxed">
-                  {selectedFeature.details.overview}
-                </p>
-              </div>
-
-              {/* Capabilities */}
-              <div className="mb-8">
-                <h3 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
-                  <span className="w-2 h-8 bg-gradient-to-b from-cyan-500 to-purple-500 rounded-full"></span>
-                  What We Deliver
-                </h3>
-                <ul className="space-y-4">
-                  {selectedFeature.details.capabilities.map((capability, index) => (
-                    <li key={index} className="flex gap-3 text-gray-300">
-                      <span className="flex-shrink-0 text-cyan-400 mt-0.5 text-lg">▹</span>
-                      <span className="leading-relaxed">{capability}</span>
+                <h3 className="mt-10 font-display text-3xl leading-tight">{service.title}</h3>
+                <p className="mt-4 text-ink/70">{service.description}</p>
+                <ul className="mt-8 flex flex-wrap gap-2 pt-2">
+                  {service.tags.map((tag) => (
+                    <li key={tag} className="border border-ink/20 px-2.5 py-1 text-xs text-ink/70">
+                      {tag}
                     </li>
                   ))}
                 </ul>
-              </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
 
-              {/* Benefits */}
-              <div className="bg-gradient-to-br from-cyan-500/10 to-purple-500/10 border border-cyan-500/30 rounded-2xl p-6">
-                <h3 className="text-xl font-bold text-cyan-400 mb-3">Why This Matters</h3>
-                <p className="text-gray-300 leading-relaxed">
-                  {selectedFeature.details.benefits}
-                </p>
-              </div>
-
-              {/* CTA */}
-              <div className="mt-8 flex justify-center">
-                <Link to="/contacto">
-                  <button className="group relative px-8 py-4 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-xl font-semibold text-white text-lg shadow-lg shadow-cyan-500/50 hover:shadow-cyan-500/80 transition-all duration-300 hover:scale-105">
-                    <span className="relative z-10 flex items-center gap-2">
-                      Discuss This Service
-                      <ArrowRight className="group-hover:translate-x-1 transition-transform" size={20} />
-                    </span>
-                    <div className="absolute inset-0 bg-gradient-to-r from-cyan-600 to-purple-600 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                  </button>
-                </Link>
-              </div>
-            </div>
+    <section id="work" className="border-t border-ink/15">
+      <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 md:py-28">
+        <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
+          <div>
+            <p className="eyebrow mb-4">Selected work</p>
+            <h2 className="text-4xl sm:text-5xl">The Rooted Skin Academy</h2>
+            <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink/70">
+              A custom-designed training platform with secure payments, student access and an
+              administration dashboard to manage customers and purchases.
+            </p>
+            <Link to="/case-studies" className="link-accent mt-8 inline-flex items-center gap-2">
+              Explore the case study <ArrowRight size={16} />
+            </Link>
           </div>
+          <BrowserMockup
+            src="/images/rooted-home.png"
+            alt="Home page of The Rooted Skin Academy"
+            url="therootedskinacademy.com"
+            label="Home page screenshot"
+          />
         </div>
-      )}
-    </div>
-  );
-};
+      </div>
+    </section>
+
+    {/* Process */}
+    <section id="process" className="bg-ink text-white">
+      <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 md:py-28">
+        <p className="eyebrow mb-4 text-white/50">How we work</p>
+        <h2 className="max-w-2xl text-4xl sm:text-5xl">
+          Four steps, <em>no surprises.</em>
+        </h2>
+        <ol className="mt-16 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          {process.map((step, i) => (
+            <li key={step.title} className="border-t border-white/20 pt-6">
+              <span className="font-display text-6xl italic text-white/90">{i + 1}</span>
+              <h3 className="mt-6 text-lg font-medium">{step.title}</h3>
+              <p className="mt-3 text-white/65">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+        <Link to="/faq" className="link-underline mt-10 inline-flex items-center gap-2">
+          Read the frequently asked questions <ArrowRight size={16} />
+        </Link>
+      </div>
+    </section>
+
+    {/* Founder teaser */}
+    <section className="border-b border-ink/15">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-8 md:grid-cols-12 md:py-28">
+        <div className="md:col-span-4">
+          <p className="eyebrow">Who you will work with</p>
+        </div>
+        <div className="md:col-span-8">
+          <p className="font-display text-3xl leading-snug sm:text-4xl">
+            More than fifteen years in operational leadership and project management, paired with
+            hands-on full-stack engineering.
+          </p>
+          <p className="mt-6 max-w-xl text-ink/70">
+            Félix Romero leads every UIXOM project personally, from MERN and Java/Spring Boot
+            engineering to Linux hosting and Stripe payments.
+          </p>
+          <Link to="/about" className="link-accent mt-8 inline-block">
+            Meet the founder
+          </Link>
+        </div>
+      </div>
+    </section>
+
+    {/* CTA */}
+    <section className="bg-ink text-white">
+      <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 md:py-32">
+        <h2 className="max-w-3xl text-4xl sm:text-6xl">
+          Have something to build? <em>Let’s talk it through.</em>
+        </h2>
+        <p className="mt-6 max-w-xl text-white/70">
+          A free, no-obligation technical consultation. Tell us what you need and we will reply
+          within one working day.
+        </p>
+        <div className="mt-10 flex flex-wrap gap-3">
+          <Link to="/contact" className="btn btn-accent">
+            Book a free technical consultation
+          </Link>
+          <a
+            href={CONTACT_DETAILS.whatsappLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-line-inverse"
+          >
+            WhatsApp
+          </a>
+          <a href={CONTACT_DETAILS.emailLink} className="btn btn-line-inverse">
+            {CONTACT_DETAILS.email}
+          </a>
+        </div>
+      </div>
+    </section>
+  </>
+);
 
 export default HomePage;

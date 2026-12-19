@@ -2,55 +2,108 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+
+  h1,
+  h2 {
+    @apply font-display font-normal;
+  }
+
+  ::selection {
+    @apply bg-ink text-white;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #FAFAFA;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #111111;
+    border: 2px solid #FAFAFA;
+  }
 }
 
-body {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  background-color: #030712;
-  color: #ffffff;
-}
+@layer components {
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-label;
+  }
 
-#root {
-  min-height: 100vh;
-  background-color: #030712;
-}
+  .btn {
+    @apply inline-flex items-center justify-center gap-3 border px-7 py-4 text-sm font-semibold tracking-wide transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+  }
 
-/* Smooth scrolling */
-html {
-  scroll-behavior: smooth;
-}
+  /* On white */
+  .btn-solid {
+    @apply border-ink bg-ink text-white hover:bg-white hover:text-ink;
+  }
 
-/* Custom scrollbar for dark mode */
-::-webkit-scrollbar {
-  width: 10px;
-}
+  .btn-line {
+    @apply border-ink text-ink hover:bg-ink hover:text-white;
+  }
 
-::-webkit-scrollbar-track {
-  background: #111827;
-}
+  /* On ink */
+  .btn-solid-inverse {
+    @apply border-white bg-white text-ink hover:bg-ink hover:text-white;
+  }
 
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #22d3ee, #a855f7);
-  border-radius: 5px;
-}
+  .btn-line-inverse {
+    @apply border-white/40 text-white hover:border-white hover:bg-white hover:text-ink;
+  }
 
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(to bottom, #06b6d4, #9333ea);
-}
+  .link-underline {
+    @apply underline underline-offset-4;
+    text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+    transition: text-decoration-color 0.2s;
+  }
 
-/* Selection color */
-::selection {
-  background-color: rgba(34, 211, 238, 0.3);
-  color: #ffffff;
-}
+  .link-underline:hover {
+    text-decoration-color: currentColor;
+  }
 
-::-moz-selection {
-  background-color: rgba(34, 211, 238, 0.3);
-  color: #ffffff;
+  /* Cyan accent: primary calls to action only */
+  .btn-accent {
+    @apply border-accent bg-accent text-ink hover:border-accent-dark hover:bg-accent-dark;
+  }
+
+  .link-accent {
+    @apply font-medium text-accent-text underline underline-offset-4 transition-colors hover:text-ink;
+  }
+
+  .field {
+    @apply w-full rounded-none border-0 border-b bg-transparent px-0 py-3 text-base outline-none transition-colors;
+    border-bottom-style: solid;
+    border-bottom-color: color-mix(in srgb, currentColor 30%, transparent);
+  }
+
+  .field::placeholder {
+    color: color-mix(in srgb, currentColor 35%, transparent);
+  }
+
+  .field:focus {
+    border-bottom-color: currentColor;
+  }
+
+  .field-label {
+    @apply mb-1 block text-xs font-semibold uppercase tracking-label opacity-70;
+  }
 }

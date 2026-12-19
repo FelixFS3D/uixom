@@ -1,9 +1,13 @@
 const Joi = require('joi');
 
+const passwordSchema = Joi.string().min(12).custom((value, helpers) => (
+  Buffer.byteLength(value, 'utf8') <= 72 ? value : helpers.error('string.max', { limit: 72 })
+));
+
 const createUserSchema = Joi.object({
   name: Joi.string().trim().min(2).max(100).required(),
   email: Joi.string().trim().email().required(),
-  password: Joi.string().min(6).max(128).required(),
+  password: passwordSchema.required(),
   role: Joi.string().valid('super_admin', 'admin', 'client').default('client'),
 });
 
@@ -19,4 +23,5 @@ const updateUserSchema = Joi.object({
 module.exports = {
   createUserSchema,
   updateUserSchema,
+  passwordSchema,
 };

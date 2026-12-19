@@ -19,3 +19,17 @@ export const ROLE_OPTIONS = [
 ];
 
 export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5005';
+
+export const CONTACT_DETAILS = {
+  whatsappLink: 'https://wa.me/447395061261',
+  email: 'hello@uixom.com',
+  emailLink: 'mailto:hello@uixom.com',
+  location: 'Woodbridge, Suffolk, United Kingdom',
+};
+
+export const FOUNDER_PROFILE = {
+  name: 'Félix Romero',
+  role: 'Founder & Full Stack Engineer',
+  linkedinUrl: '',
+  githubUrl: '',
+};

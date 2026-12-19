@@ -5,10 +5,11 @@ const { authenticate } = require('../middleware/auth');
 const { authorize } = require('../middleware/roles');
 const validateBody = require('../middleware/validateBody');
 const { createUserSchema, updateUserSchema } = require('../validators/userSchemas');
+const requireCloudflareAccess = require('../middleware/cloudflareAccess');
 
 // ─── All routes require admin+ ─────────────────────────────
 
-router.use(authenticate, authorize('admin', 'super_admin'));
+router.use(requireCloudflareAccess, authenticate, authorize('admin', 'super_admin'));
 
 // ─── Swagger ────────────────────────────────────────────────
 
@@ -120,7 +121,7 @@ router.get('/:id', usersController.getUserById);
  *       409:
  *         description: Email ya existe
  */
-router.post('/', validateBody(createUserSchema), usersController.createUser);
+router.post('/', authorize('super_admin'), validateBody(createUserSchema), usersController.createUser);
 
 /**
  * @swagger
@@ -160,7 +161,7 @@ router.post('/', validateBody(createUserSchema), usersController.createUser);
  *       404:
  *         description: No encontrado
  */
-router.put('/:id', validateBody(updateUserSchema), usersController.updateUser);
+router.put('/:id', authorize('super_admin'), validateBody(updateUserSchema), usersController.updateUser);
 
 /**
  * @swagger

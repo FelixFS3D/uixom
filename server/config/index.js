@@ -19,6 +19,12 @@ const envSchema = Joi.object({
   RATE_LIMIT_WINDOW_MINUTES: Joi.number().integer().min(1).default(15),
   RATE_LIMIT_MAX: Joi.number().integer().min(10).default(100),
   TRUST_PROXY: Joi.boolean().truthy('true', '1').falsy('false', '0').default(false),
+  CF_ACCESS_ENABLED: Joi.boolean().truthy('true', '1').falsy('false', '0').default(false)
+    .when('NODE_ENV', { is: 'production', then: Joi.valid(true).required() }),
+  CF_ACCESS_TEAM_DOMAIN: Joi.string().empty('').pattern(/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/i)
+    .when('CF_ACCESS_ENABLED', { is: true, then: Joi.required() }),
+  CF_ACCESS_AUDIENCE: Joi.string().empty('').min(1)
+    .when('CF_ACCESS_ENABLED', { is: true, then: Joi.required() }),
   SMTP_HOST: Joi.string().allow(''),
   SMTP_PORT: Joi.number().integer().min(1).max(65535).empty('').default(null),
   SMTP_SECURE: Joi.boolean().truthy('true', '1').falsy('false', '0').default(false),
@@ -73,6 +79,11 @@ module.exports = {
     max: envVars.RATE_LIMIT_MAX,
   },
   trustProxy: envVars.TRUST_PROXY,
+  cloudflareAccess: {
+    enabled: envVars.CF_ACCESS_ENABLED,
+    teamDomain: envVars.CF_ACCESS_TEAM_DOMAIN,
+    audience: envVars.CF_ACCESS_AUDIENCE,
+  },
   email: {
     host: envVars.SMTP_HOST || null,
     port: typeof envVars.SMTP_PORT === 'number' ? envVars.SMTP_PORT : null,

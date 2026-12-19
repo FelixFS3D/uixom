@@ -1,4 +1,6 @@
 const Request = require('../models/Request');
+const User = require('../models/User');
+const mongoose = require('mongoose');
 const logger = require('../config/logger');
 const emailService = require('../services/emailService');
 
@@ -24,7 +26,7 @@ const mapCounts = (keys, dataset) => keys.reduce((acc, key) => {
 exports.createRequest = async (req, res) => {
   try {
     const { name, phone, email, description } = req.body;
-    if (!name || !phone || !email || !description) {
+    if (!name || !email || !description) {
       return res.status(400).json({ message: 'Todos los campos son requeridos.' });
     }
 
@@ -168,6 +170,16 @@ exports.updateRequest = async (req, res) => {
 
     if (!request) {
       return res.status(404).json({ message: 'Solicitud no encontrada.' });
+    }
+
+    if (assignedTo !== undefined && assignedTo !== null) {
+      if (!mongoose.isValidObjectId(assignedTo)) {
+        return res.status(400).json({ message: 'Administrador no válido.' });
+      }
+      const assignee = await User.findOne({ _id: assignedTo, role: { $in: ['admin', 'super_admin'] }, isActive: true });
+      if (!assignee) {
+        return res.status(400).json({ message: 'El responsable debe ser un administrador activo.' });
+      }
     }
 
     if (status) request.status = status;

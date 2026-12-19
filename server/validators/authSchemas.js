@@ -1,4 +1,5 @@
 const Joi = require('joi');
+const { passwordSchema } = require('./userSchemas');
 
 const messages = {
   'string.base': 'El campo {#label} debe ser un texto.',
@@ -21,7 +22,7 @@ const updateProfileSchema = Joi.object({
   name: Joi.string().trim().min(2).max(100),
   email: Joi.string().trim().email(),
   currentPassword: Joi.string(),
-  newPassword: Joi.string().min(6).max(128),
+  newPassword: passwordSchema,
 })
   .min(1)
   .messages({
