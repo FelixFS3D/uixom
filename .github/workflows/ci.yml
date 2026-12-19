@@ -10,10 +10,6 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
-    strategy:
-      matrix:
-        node-version: [18.x, 20.x]
-
     services:
       mongodb:
         image: mongo:7
@@ -28,23 +24,37 @@ jobs:
     steps:
     - uses: actions/checkout@v3
     
-    - name: Use Node.js ${{ matrix.node-version }}
+    - name: Use Node.js 22
       uses: actions/setup-node@v3
       with:
-        node-version: ${{ matrix.node-version }}
+        node-version: 22.x
         cache: 'npm'
         cache-dependency-path: server/package-lock.json
     
     - name: Install dependencies
       working-directory: ./server
       run: npm ci
+
+    - name: Configure isolated test database
+      run: echo "MONGODB_URI=mongodb://127.0.0.1:27017/uixom_test_$(node -e "process.stdout.write(require('node:crypto').randomBytes(16).toString('hex'))")" >> "$GITHUB_ENV"
     
     - name: Run tests
       working-directory: ./server
       run: npm test
       env:
         NODE_ENV: test
-        MONGODB_URI: mongodb://localhost:27017/uixom_test
+
+    - name: Install client dependencies
+      working-directory: ./client
+      run: npm ci
+
+    - name: Lint client
+      working-directory: ./client
+      run: npm run lint
+
+    - name: Build client
+      working-directory: ./client
+      run: npm run build
     
     - name: Upload coverage reports
       uses: codecov/codecov-action@v3

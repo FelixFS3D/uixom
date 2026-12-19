@@ -1,16 +1,19 @@
+require('./helpers/testDatabase.cjs')(process.env.MONGODB_URI);
+
 const request = require('supertest');
 const mongoose = require('mongoose');
 const app = require('../app');
 const User = require('../models/User');
 const Request = require('../models/Request');
 const jwt = require('jsonwebtoken');
+const { jwt: jwtConfig } = require('../config');
 require('../testSetup');
 
 // Helper to generate a valid JWT for testing
 const generateTestToken = (user) => {
   return jwt.sign(
     { id: user._id, role: user.role },
-    process.env.JWT_SECRET || 'uixom_super_secret_key_change_in_production_2026',
+    jwtConfig.secret,
     { expiresIn: '1h' }
   );
 };

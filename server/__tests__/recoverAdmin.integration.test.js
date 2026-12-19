@@ -4,15 +4,14 @@ const mongoose = require('mongoose');
 const User = require('../models/User');
 const createTerminal = require('../scripts/adminTerminal');
 const recoverAdmin = require('../scripts/recoverAdmin');
+const requireTestDatabase = require('./helpers/testDatabase.cjs');
 
 let adminId;
 let otherId;
 let dbName;
 
 beforeAll(async () => {
-  if (!/^mongodb:\/\/127\.0\.0\.1:27017\/uixom_test_[a-f0-9]{32}$/.test(process.env.MONGODB_URI || '')) {
-    throw new Error('Recovery integration tests require a unique local uixom_test database.');
-  }
+  requireTestDatabase(process.env.MONGODB_URI);
   await mongoose.connect(process.env.MONGODB_URI);
   dbName = mongoose.connection.name;
   const admin = await User.create({

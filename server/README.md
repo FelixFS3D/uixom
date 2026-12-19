@@ -251,8 +251,8 @@ Ver [.env.example](.env.example) para todas las variables disponibles.
 ## 🧪 Testing
 
 Los tests de integración escriben y borran datos. Configura `MONGODB_URI` para una
-base local dedicada exclusivamente a pruebas; nunca uses una base real. La prueba de
-recuperación exige una URI `mongodb://127.0.0.1:27017/uixom_test_<32 caracteres hexadecimales>`
+base local dedicada exclusivamente a pruebas; nunca uses una base real. Las pruebas de
+integración exigen una URI `mongodb://127.0.0.1:<puerto>/uixom_test_<32 caracteres hexadecimales>`
 con un nombre único. Los scripts de Jest activan `--experimental-vm-modules`, necesario
 para el controlador MongoDB.
 

@@ -93,8 +93,9 @@ El Compose preparado publica el frontend solo en `127.0.0.1:8080` para evitar el
 con el Nginx del servidor, que ocupa los puertos 80 y 443. Antes de desplegar, confirma que
 el proxy real del VPS reenvía el sitio a esa dirección y que las llamadas a `/api` llegan
 al backend actualizado; no supongas que su configuración coincide con este repositorio.
-Mientras `TRUST_PROXY` esté desactivado, las peticiones que atraviesan el mismo proxy
-comparten un límite por IP. No lo actives sin verificar y asegurar toda la cadena de proxies.
+Compose pasa `TRUST_PROXY` al backend y lo deja desactivado por defecto. Mientras esté
+desactivado, las peticiones que atraviesan el mismo proxy comparten un límite por IP.
+No lo actives sin verificar y asegurar toda la cadena de proxies.
 
 ### 4. Crear el primer superadministrador
 
