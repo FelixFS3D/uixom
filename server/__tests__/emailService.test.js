@@ -6,6 +6,7 @@ jest.mock('../config', () => ({
     host: 'smtp.test',
     port: 587,
     secure: false,
+    requireTLS: true,
     user: 'user',
     pass: 'password',
     from: 'studio@uixom.com',
@@ -33,6 +34,9 @@ test('sends English notifications with escaped enquiry details', async () => {
   });
 
   expect(sendMail).toHaveBeenCalledTimes(2);
+  expect(nodemailer.createTransport).toHaveBeenCalledWith(
+    expect.objectContaining({ secure: false, requireTLS: true }),
+  );
   const [internal, client] = sendMail.mock.calls.map(([message]) => message);
   expect(internal.to).toBe('team@uixom.com');
   expect(client.to).toBe('alex@example.com');

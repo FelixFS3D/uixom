@@ -12,6 +12,7 @@ const getTransporter = () => {
     host: emailConfig.host,
     port: emailConfig.port,
     secure: emailConfig.secure,
+    requireTLS: emailConfig.requireTLS,
     auth: {
       user: emailConfig.user,
       pass: emailConfig.pass,

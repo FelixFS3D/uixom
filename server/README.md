@@ -231,6 +231,7 @@ RATE_LIMIT_MAX=100
 SMTP_HOST=smtp.gmail.com          # O smtp.resend.com
 SMTP_PORT=587
 SMTP_SECURE=false
+SMTP_REQUIRE_TLS=true             # Exige STARTTLS en conexiones SMTP no implícitamente cifradas
 SMTP_USER=tu@email.com
 SMTP_PASS=tu_app_password
 EMAIL_FROM=Uixom <noreply@example.com>
